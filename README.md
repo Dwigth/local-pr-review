@@ -1,5 +1,7 @@
 # Local PR Review
 
+![Local PR Review: pestaña Files changed](docs/screenshot.png)
+
 Revisa una rama local como si fuera un Pull Request de GitHub: pestañas **Commits** y **Files changed**,
 vista unificada/dividida, árbol de archivos, "Viewed" por archivo y filtro por commit. Todo corre en tu máquina.
 

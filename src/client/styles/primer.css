@@ -1,0 +1,353 @@
+/* Primer-like design tokens and base components (light + dark, following the OS setting). */
+:root {
+  color-scheme: light;
+  --bg-default: #ffffff;
+  --bg-subtle: #f6f8fa;
+  --bg-muted: #eff2f5;
+  --fg-default: #1f2328;
+  --fg-muted: #59636e;
+  --border-default: #d1d9e0;
+  --border-muted: #d1d9e0b3;
+  --accent-fg: #0969da;
+  --accent-subtle: #ddf4ff;
+  --success-fg: #1a7f37;
+  --success-emphasis: #1f883d;
+  --danger-fg: #d1242f;
+  --danger-subtle: #ffebe9;
+  --attention-fg: #9a6700;
+  --neutral-muted: #818b981f;
+  --btn-bg: #f6f8fa;
+  --btn-hover-bg: #eff2f5;
+  --btn-active-bg: #e6eaef;
+  --btn-border: #d1d9e0;
+  --focus-ring: #0969da;
+  --shadow-small: 0 1px 0 0 #1f23280a;
+  --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    color-scheme: dark;
+    --bg-default: #0d1117;
+    --bg-subtle: #151b23;
+    --bg-muted: #262c36;
+    --fg-default: #f0f6fc;
+    --fg-muted: #9198a1;
+    --border-default: #3d444d;
+    --border-muted: #3d444db3;
+    --accent-fg: #4493f8;
+    --accent-subtle: #388bfd1a;
+    --success-fg: #3fb950;
+    --success-emphasis: #238636;
+    --danger-fg: #f85149;
+    --danger-subtle: #f851491a;
+    --attention-fg: #d29922;
+    --neutral-muted: #656c7633;
+    --btn-bg: #212830;
+    --btn-hover-bg: #262c36;
+    --btn-active-bg: #2a313c;
+    --btn-border: #3d444d;
+    --focus-ring: #1f6feb;
+    --shadow-small: 0 0 transparent;
+  }
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: var(--font-sans);
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--fg-default);
+  background: var(--bg-default);
+}
+
+button,
+input,
+select {
+  font: inherit;
+  color: inherit;
+}
+
+button {
+  cursor: pointer;
+}
+
+:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: -2px;
+}
+
+code,
+pre,
+.text-mono {
+  font-family: var(--font-mono);
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+.octicon {
+  flex-shrink: 0;
+  vertical-align: text-bottom;
+}
+
+.color-fg-muted { color: var(--fg-muted); }
+.color-fg-success { color: var(--success-fg); }
+.color-fg-danger { color: var(--danger-fg); }
+.color-fg-attention { color: var(--attention-fg); }
+
+.container-xl {
+  max-width: 1280px;
+  margin: 0 auto;
+}
+
+.px-3 {
+  padding-left: 16px;
+  padding-right: 16px;
+}
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  height: 32px;
+  padding: 0 12px;
+  font-size: 14px;
+  font-weight: 500;
+  white-space: nowrap;
+  background: var(--btn-bg);
+  border: 1px solid var(--btn-border);
+  border-radius: 6px;
+  box-shadow: var(--shadow-small);
+}
+
+.btn:hover {
+  background: var(--btn-hover-bg);
+}
+
+.btn-sm {
+  height: 28px;
+  padding: 0 8px;
+  font-size: 12px;
+}
+
+.btn-icon {
+  width: 28px;
+  justify-content: center;
+  padding: 0;
+  color: var(--fg-muted);
+}
+
+.btn-icon.is-active {
+  background: var(--btn-active-bg);
+  color: var(--fg-default);
+}
+
+.btn-octicon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 4px;
+  color: var(--fg-muted);
+  background: transparent;
+  border: 0;
+  border-radius: 6px;
+}
+
+.btn-octicon:hover {
+  color: var(--accent-fg);
+  background: var(--neutral-muted);
+}
+
+.btn-link {
+  padding: 0;
+  color: var(--accent-fg);
+  background: none;
+  border: 0;
+}
+
+.btn-link:hover {
+  text-decoration: underline;
+}
+
+.BtnGroup {
+  display: inline-flex;
+  flex-shrink: 0;
+}
+
+.BtnGroup-item {
+  border-radius: 0;
+}
+
+.BtnGroup-item:first-child {
+  border-radius: 6px 0 0 6px;
+}
+
+.BtnGroup-item:last-child {
+  border-radius: 0 6px 6px 0;
+  margin-left: -1px;
+}
+
+.form-control {
+  height: 32px;
+  padding: 0 12px;
+  font-size: 14px;
+  background: var(--bg-default);
+  border: 1px solid var(--border-default);
+  border-radius: 6px;
+}
+
+.form-control:focus {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: -1px;
+  border-color: var(--focus-ring);
+}
+
+.Counter {
+  display: inline-block;
+  min-width: 20px;
+  padding: 0 6px;
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 18px;
+  text-align: center;
+  background: var(--neutral-muted);
+  border-radius: 2em;
+}
+
+.Box {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  background: var(--bg-default);
+  border: 1px solid var(--border-default);
+  border-radius: 6px;
+}
+
+.Box-row {
+  padding: 8px 16px;
+  border-top: 1px solid var(--border-muted);
+}
+
+.Box-row:first-child {
+  border-top: 0;
+}
+
+.State {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 5px 12px;
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 20px;
+  color: #ffffff;
+  border-radius: 2em;
+}
+
+.State--open {
+  background: var(--success-emphasis);
+}
+
+.flash {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 16px;
+  padding: 16px;
+  border: 1px solid;
+  border-radius: 6px;
+}
+
+.flash-error {
+  color: var(--fg-default);
+  background: var(--danger-subtle);
+  border-color: color-mix(in srgb, var(--danger-fg) 40%, transparent);
+}
+
+.flash-error .octicon {
+  color: var(--danger-fg);
+}
+
+.SegmentedControl {
+  display: inline-flex;
+  padding: 2px;
+  background: var(--bg-muted);
+  border-radius: 6px;
+}
+
+.SegmentedControl-item {
+  height: 24px;
+  padding: 0 12px;
+  font-size: 12px;
+  color: var(--fg-default);
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: 5px;
+}
+
+.SegmentedControl-item.is-selected {
+  font-weight: 600;
+  background: var(--bg-default);
+  border-color: var(--border-default);
+}
+
+.blankslate {
+  margin: 24px 0;
+  padding: 32px;
+  text-align: center;
+  border: 1px solid var(--border-default);
+  border-radius: 6px;
+}
+
+.blankslate-icon {
+  color: var(--fg-muted);
+}
+
+.blankslate-heading {
+  margin: 12px 0 4px;
+  font-size: 20px;
+}
+
+.loading-state {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 48px 0;
+  color: var(--fg-muted);
+}
+
+.spinner {
+  width: 16px;
+  height: 16px;
+  border: 2px solid var(--border-default);
+  border-top-color: var(--accent-fg);
+  border-radius: 50%;
+  animation: spin 0.8s linear infinite;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .spinner {
+    animation-duration: 2.4s;
+  }
+}

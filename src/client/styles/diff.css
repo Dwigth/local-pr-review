@@ -1,0 +1,176 @@
+/* Diff tables and GitHub-like syntax colors. */
+:root {
+  --diff-add-line: #dafbe1;
+  --diff-add-num: #aceebb;
+  --diff-del-line: #ffebe9;
+  --diff-del-num: #ffcecb;
+  --diff-hunk-line: #ddf4ff;
+  --diff-hunk-num: #b6e3ff;
+  --diff-empty: #f6f8fa;
+  --diffstat-add: #1f883d;
+  --diffstat-del: #cf222e;
+  --diffstat-neutral: #d1d9e0;
+  --syn-keyword: #cf222e;
+  --syn-string: #0a3069;
+  --syn-title: #8250df;
+  --syn-constant: #0550ae;
+  --syn-comment: #59636e;
+  --syn-variable: #953800;
+  --syn-tag: #116329;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --diff-add-line: #2ea04326;
+    --diff-add-num: #3fb9504d;
+    --diff-del-line: #f8514926;
+    --diff-del-num: #f851494d;
+    --diff-hunk-line: #388bfd1a;
+    --diff-hunk-num: #388bfd66;
+    --diff-empty: #151b23;
+    --diffstat-add: #2ea043;
+    --diffstat-del: #da3633;
+    --diffstat-neutral: #3d444d;
+    --syn-keyword: #ff7b72;
+    --syn-string: #a5d6ff;
+    --syn-title: #d2a8ff;
+    --syn-constant: #79c0ff;
+    --syn-comment: #9198a1;
+    --syn-variable: #ffa657;
+    --syn-tag: #7ee787;
+  }
+}
+
+.diff-table {
+  width: 100%;
+  border-collapse: collapse;
+  table-layout: fixed;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  line-height: 20px;
+}
+
+.diff-table .col-num {
+  width: 52px;
+}
+
+.diff-table tbody tr:last-child td:first-child {
+  border-bottom-left-radius: 6px;
+}
+
+.blob-num {
+  padding: 0 10px;
+  color: var(--fg-muted);
+  text-align: right;
+  vertical-align: top;
+  user-select: none;
+}
+
+/* Line numbers render from data attributes so copying code never includes them. */
+.blob-num::before {
+  content: attr(data-line-number);
+}
+
+.blob-code {
+  position: relative;
+  padding: 0 10px 0 22px;
+  vertical-align: top;
+}
+
+.blob-code-inner {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.blob-code-inner::before {
+  position: absolute;
+  left: 8px;
+  content: attr(data-marker);
+  user-select: none;
+}
+
+.diff-table--split .blob-code {
+  border-right: 1px solid var(--border-muted);
+}
+
+.diff-table--split td:last-child {
+  border-right: 0;
+}
+
+.diff-line--addition .blob-code,
+.blob-code.diff-cell--addition { background: var(--diff-add-line); }
+.diff-line--addition .blob-num,
+.blob-num.diff-cell--addition { background: var(--diff-add-num); color: var(--fg-default); }
+.diff-line--deletion .blob-code,
+.blob-code.diff-cell--deletion { background: var(--diff-del-line); }
+.diff-line--deletion .blob-num,
+.blob-num.diff-cell--deletion { background: var(--diff-del-num); color: var(--fg-default); }
+
+.is-empty {
+  background: var(--diff-empty);
+}
+
+.diff-hunk .blob-num-hunk {
+  background: var(--diff-hunk-num);
+}
+
+.diff-hunk .blob-code-hunk {
+  padding: 4px 10px;
+  color: var(--fg-muted);
+  background: var(--diff-hunk-line);
+  white-space: pre-wrap;
+}
+
+.no-newline {
+  display: inline-block;
+  width: 12px;
+  height: 12px;
+  margin-left: 4px;
+  vertical-align: middle;
+  border: 1.5px solid var(--danger-fg);
+  border-radius: 50%;
+  background: linear-gradient(45deg, transparent 44%, var(--danger-fg) 44%, var(--danger-fg) 56%, transparent 56%);
+}
+
+.hljs-keyword,
+.hljs-doctag,
+.hljs-template-tag,
+.hljs-template-variable,
+.hljs-type,
+.hljs-variable.language_ { color: var(--syn-keyword); }
+
+.hljs-title,
+.hljs-title.class_,
+.hljs-title.function_ { color: var(--syn-title); }
+
+.hljs-attr,
+.hljs-attribute,
+.hljs-literal,
+.hljs-meta,
+.hljs-number,
+.hljs-operator,
+.hljs-variable,
+.hljs-selector-attr,
+.hljs-selector-class,
+.hljs-selector-id { color: var(--syn-constant); }
+
+.hljs-string,
+.hljs-regexp,
+.hljs-meta .hljs-string { color: var(--syn-string); }
+
+.hljs-built_in,
+.hljs-symbol,
+.hljs-bullet { color: var(--syn-variable); }
+
+.hljs-comment,
+.hljs-code,
+.hljs-formula { color: var(--syn-comment); }
+
+.hljs-name,
+.hljs-quote,
+.hljs-selector-tag,
+.hljs-selector-pseudo { color: var(--syn-tag); }
+
+.hljs-section { color: var(--syn-constant); font-weight: 600; }
+.hljs-emphasis { font-style: italic; }
+.hljs-strong { font-weight: 600; }

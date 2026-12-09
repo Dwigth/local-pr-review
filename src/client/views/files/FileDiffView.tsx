@@ -1,6 +1,5 @@
 import type { DiffViewMode, FileDiff } from '../../../types';
 import type { DiffViewController } from '../../controllers/DiffViewController';
-import { FilePresenter } from '../../models/FilePresenter';
 import { CopyButton } from '../common/CopyButton';
 import { DiffStatBlocks } from '../common/DiffStatBlocks';
 import { Icon } from '../common/Icon';
@@ -13,13 +12,15 @@ interface FileDiffViewProps {
   isCollapsed: boolean;
   isRevealed: boolean;
   diffView: DiffViewController;
+  /** DOM id; omitted when the same file is rendered more than once (context grouping). */
+  domId?: string;
 }
 
-export function FileDiffView({ file, mode, isViewed, isCollapsed, isRevealed, diffView }: FileDiffViewProps) {
+export function FileDiffView({ file, mode, isViewed, isCollapsed, isRevealed, diffView, domId }: FileDiffViewProps) {
   const changes = file.additions + file.deletions;
 
   return (
-    <section id={FilePresenter.anchor(file.path)} className={`file ${isCollapsed ? 'is-collapsed' : ''}`}>
+    <section id={domId} data-file-path={file.path} className={`file ${isCollapsed ? 'is-collapsed' : ''}`}>
       <header className="file-header">
         <div className="file-info">
           <button

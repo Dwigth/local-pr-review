@@ -5,7 +5,7 @@ import { FilesTab } from '../files/FilesTab';
 import { PullRequestHeader } from './PullRequestHeader';
 import { TabNav } from './TabNav';
 
-export function PullRequestPage({ controller, state, diffView }: FilesViewProps) {
+export function PullRequestPage({ controller, state, diffView, contexts }: FilesViewProps) {
   const { summary } = state;
   const isEmpty = summary && summary.commits.length === 0 && summary.stats.files === 0;
 
@@ -29,7 +29,7 @@ export function PullRequestPage({ controller, state, diffView }: FilesViewProps)
         </div>
       )}
       {summary && state.summaryStatus === 'ready' && !isEmpty && state.tab === 'files' && (
-        <FilesTab controller={controller} state={state} diffView={diffView} />
+        <FilesTab controller={controller} state={state} diffView={diffView} contexts={contexts} />
       )}
     </>
   );

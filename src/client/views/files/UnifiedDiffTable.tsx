@@ -16,7 +16,12 @@ export function UnifiedDiffTable({ file, highlighted }: DiffTableProps) {
           <Fragment key={hunkIndex}>
             <HunkHeaderRow hunk={hunk} mode="unified" />
             {hunk.lines.map((line, lineIndex) => (
-              <tr key={lineIndex} className={`diff-line diff-line--${line.kind}`}>
+              <tr
+                key={lineIndex}
+                className={`diff-line diff-line--${line.kind}`}
+                data-old-line={line.oldNumber ?? undefined}
+                data-new-line={line.newNumber ?? undefined}
+              >
                 <td className="blob-num" data-line-number={line.oldNumber ?? undefined} />
                 <td className="blob-num" data-line-number={line.newNumber ?? undefined} />
                 <td className="blob-code">

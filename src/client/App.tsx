@@ -1,8 +1,10 @@
 import { useEffect, useState } from 'react';
+import { ContextController } from './controllers/ContextController';
 import { DiffViewController } from './controllers/DiffViewController';
 import { PullRequestController } from './controllers/PullRequestController';
 import { useStore } from './controllers/useStore';
 import { BrowserStorage } from './models/BrowserStorage';
+import { ContextApi } from './models/ContextApi';
 import { PullRequestApi } from './models/PullRequestApi';
 import { UrlState } from './models/UrlState';
 import { ErrorBanner, LoadingState } from './views/common/Feedback';
@@ -14,6 +16,7 @@ export function App() {
   const [controllers] = useState(() => ({
     pullRequest: new PullRequestController(new PullRequestApi(), new UrlState()),
     diffView: new DiffViewController(new BrowserStorage()),
+    contexts: new ContextController(new ContextApi()),
   }));
   const state = useStore(controllers.pullRequest);
 
@@ -32,7 +35,7 @@ export function App() {
         )}
         {state.repositoryStatus === 'loading' && <LoadingState label="Opening repository…" />}
         {state.repositoryStatus === 'ready' && (
-          <PullRequestPage controller={controllers.pullRequest} state={state} diffView={controllers.diffView} />
+          <PullRequestPage controller={controllers.pullRequest} state={state} diffView={controllers.diffView} contexts={controllers.contexts} />
         )}
       </main>
     </>

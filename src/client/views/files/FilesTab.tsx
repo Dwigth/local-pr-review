@@ -1,11 +1,17 @@
 import { useEffect, useMemo } from 'react';
-import type { DiffViewMode, FilesViewProps, SegmentOption } from '../../../types';
+import type { DiffViewMode, FileGrouping, FilesViewProps, SegmentOption } from '../../../types';
 import { useStore } from '../../controllers/useStore';
+import { ContextGrouper } from '../../models/ContextGrouper';
 import { FilePresenter } from '../../models/FilePresenter';
 import { FileTreeBuilder } from '../../models/FileTreeBuilder';
 import { BlankSlate, LoadingState } from '../common/Feedback';
 import { Icon } from '../common/Icon';
 import { SegmentedControl } from '../common/SegmentedControl';
+import { ContextEditorDialog } from '../contexts/ContextEditorDialog';
+import { ContextFileList } from '../contexts/ContextFileList';
+import { ContextJsonDialog } from '../contexts/ContextJsonDialog';
+import { ContextPanel } from '../contexts/ContextPanel';
+import { ReferenceConnector } from '../contexts/ReferenceConnector';
 import { CommitFilter } from './CommitFilter';
 import { FileDiffView } from './FileDiffView';
 import { FileTree } from './FileTree';
@@ -15,16 +21,30 @@ const MODE_OPTIONS: SegmentOption<DiffViewMode>[] = [
   { value: 'split', label: 'Split' },
 ];
 
-export function FilesTab({ controller, state, diffView }: FilesViewProps) {
+const GROUPING_OPTIONS: SegmentOption<FileGrouping>[] = [
+  { value: 'tree', label: 'Files' },
+  { value: 'context', label: 'Contexts' },
+];
+
+export function FilesTab({ controller, state, diffView, contexts }: FilesViewProps) {
   const view = useStore(diffView);
+  const contextState = useStore(contexts);
   const tree = useMemo(() => FileTreeBuilder.build(state.diff?.files ?? []), [state.diff]);
   const files = useMemo(() => FileTreeBuilder.flatten(tree), [tree]);
+  const diffPaths = useMemo(() => new Set(files.map((file) => file.path)), [files]);
+  const sections = useMemo(() => ContextGrouper.group(contextState.contexts, files), [contextState.contexts, files]);
+  const references = useMemo(() => ContextGrouper.references(sections), [sections]);
+  const byContext = view.grouping === 'context';
   const viewedCount = files.filter((file) => view.viewed.has(file.path)).length;
   const selectedCommit = controller.selectedCommit();
 
   useEffect(() => {
     diffView.setScope(`${state.repoPath}:${state.base}...${state.head}`);
   }, [diffView, state.repoPath, state.base, state.head]);
+
+  useEffect(() => {
+    contexts.load(state.repoPath, state.head);
+  }, [contexts, state.repoPath, state.head]);
 
   const jumpTo = (path: string): void => {
     diffView.setActive(path);
@@ -39,11 +59,12 @@ export function FilesTab({ controller, state, diffView }: FilesViewProps) {
             type="button"
             className={`btn btn-sm btn-icon ${view.treeVisible ? 'is-active' : ''}`}
             onClick={() => diffView.toggleTree()}
-            aria-label={view.treeVisible ? 'Hide file tree' : 'Show file tree'}
+            aria-label={`${view.treeVisible ? 'Hide' : 'Show'} ${byContext ? 'context panel' : 'file tree'}`}
             aria-pressed={view.treeVisible}
           >
             <Icon name="sidebar" />
           </button>
+          <SegmentedControl label="Group files by" options={GROUPING_OPTIONS} value={view.grouping} onChange={(grouping) => diffView.setGrouping(grouping)} />
           <CommitFilter commits={state.summary?.commits ?? []} value={state.commitSha} onChange={(sha) => controller.selectCommit(sha)} />
         </div>
         <div className="pr-toolbar-group">
@@ -69,27 +90,42 @@ export function FilesTab({ controller, state, diffView }: FilesViewProps) {
       {state.diffStatus === 'loading' && <LoadingState label="Loading diff…" />}
       {state.diffStatus === 'ready' && files.length === 0 && <BlankSlate icon="file-diff" title="No files changed" />}
       {state.diffStatus === 'ready' && files.length > 0 && (
-        <div className={`files-layout ${view.treeVisible ? 'has-tree' : ''}`}>
+        <div className={`files-layout ${view.treeVisible ? (byContext ? 'has-context-pane' : 'has-tree') : ''}`}>
           {view.treeVisible && (
             <aside className="files-tree-pane">
-              <FileTree nodes={tree} activePath={view.activePath} viewed={view.viewed} onSelect={jumpTo} />
+              {byContext ? (
+                <ContextPanel sections={sections} state={contextState} view={view} contexts={contexts} diffView={diffView} diffPaths={diffPaths} />
+              ) : (
+                <FileTree nodes={tree} activePath={view.activePath} viewed={view.viewed} onSelect={jumpTo} />
+              )}
             </aside>
           )}
-          <div className="files-list">
-            {files.map((file) => (
-              <FileDiffView
-                key={file.path}
-                file={file}
-                mode={view.mode}
-                isViewed={view.viewed.has(file.path)}
-                isCollapsed={view.collapsed.has(file.path)}
-                isRevealed={view.revealed.has(file.path)}
-                diffView={diffView}
-              />
-            ))}
-          </div>
+          {byContext ? (
+            <ContextFileList sections={sections} view={view} diffView={diffView} />
+          ) : (
+            <div className="files-list">
+              {files.map((file) => (
+                <FileDiffView
+                  key={file.path}
+                  domId={FilePresenter.anchor(file.path)}
+                  file={file}
+                  mode={view.mode}
+                  isViewed={view.viewed.has(file.path)}
+                  isCollapsed={view.collapsed.has(file.path)}
+                  isRevealed={view.revealed.has(file.path)}
+                  diffView={diffView}
+                />
+              ))}
+            </div>
+          )}
         </div>
       )}
+
+      {byContext && <ReferenceConnector contexts={contexts} state={contextState} view={view} references={references} />}
+      {contextState.draft && (
+        <ContextEditorDialog key={contextState.draft.id ?? 'new'} draft={contextState.draft} state={contextState} files={files} contexts={contexts} />
+      )}
+      {contextState.jsonEditorOpen && <ContextJsonDialog state={contextState} contexts={contexts} />}
     </div>
   );
 }

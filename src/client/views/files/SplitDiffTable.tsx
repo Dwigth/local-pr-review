@@ -51,7 +51,11 @@ function SplitHalf({ line, side, highlighted }: SplitHalfProps) {
   return (
     <>
       <td className={`blob-num diff-cell--${line.kind}`} data-line-number={number ?? undefined} />
-      <td className={`blob-code diff-cell--${line.kind}`}>
+      <td
+        className={`blob-code diff-cell--${line.kind}`}
+        data-old-line={side === 'old' ? (number ?? undefined) : undefined}
+        data-new-line={side === 'new' ? (number ?? undefined) : undefined}
+      >
         <CodeContent line={line} html={highlighted.get(line) ?? ''} />
       </td>
     </>

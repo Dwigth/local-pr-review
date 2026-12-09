@@ -3,6 +3,7 @@ import { basename, resolve } from 'node:path';
 import type { BranchList, Commit, CommitDiffResult, DiffResult, DiffStats, RepositoryInfo, ResolvedRef } from '../../types';
 import { HttpError } from '../errors/HttpError';
 import { CommitLogParser } from './CommitLogParser';
+import { ContextStore } from './ContextStore';
 import { DiffParser } from './DiffParser';
 import { GitCommandRunner } from './GitCommandRunner';
 
@@ -17,6 +18,7 @@ export class GitRepository {
   private readonly git: GitCommandRunner;
   private readonly logParser = new CommitLogParser();
   private readonly diffParser = new DiffParser();
+  private contextStore: Promise<ContextStore> | null = null;
 
   private constructor(readonly info: RepositoryInfo) {
     this.git = new GitCommandRunner(info.path);
@@ -89,5 +91,14 @@ export class GitRepository {
     const commit = await this.getCommit(ref);
     const patch = await this.git.run(['show', ...DIFF_FLAGS, '--format=', '--diff-merges=first-parent', commit.sha]);
     return { commit, ...this.diffParser.parse(patch) };
+  }
+
+  /** Shared by all worktrees of the repository, and never part of the working tree. */
+  getContextStore(): Promise<ContextStore> {
+    this.contextStore ??= this.git
+      .run(['rev-parse', '--path-format=absolute', '--git-common-dir'])
+      .then((output) => new ContextStore(output.trim()));
+    this.contextStore.catch(() => (this.contextStore = null));
+    return this.contextStore;
   }
 }

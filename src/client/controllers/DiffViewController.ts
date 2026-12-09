@@ -1,9 +1,10 @@
-import type { DiffViewMode, DiffViewState } from '../../types';
+import type { DiffViewMode, DiffViewState, FileGrouping } from '../../types';
 import type { BrowserStorage } from '../models/BrowserStorage';
 import { Store } from './Store';
 
 const MODE_KEY = 'diff-mode';
 const TREE_KEY = 'tree-visible';
+const GROUPING_KEY = 'file-grouping';
 
 /** UI state of the Files changed tab: view mode, sidebar, viewed/collapsed files. */
 export class DiffViewController extends Store<DiffViewState> {
@@ -12,6 +13,7 @@ export class DiffViewController extends Store<DiffViewState> {
   constructor(private readonly storage: BrowserStorage) {
     super({
       mode: storage.read<DiffViewMode>(MODE_KEY, 'unified'),
+      grouping: storage.read<FileGrouping>(GROUPING_KEY, 'tree'),
       treeVisible: storage.read(TREE_KEY, true),
       activePath: null,
       viewed: new Set(),
@@ -31,6 +33,11 @@ export class DiffViewController extends Store<DiffViewState> {
   setMode(mode: DiffViewMode): void {
     this.storage.write(MODE_KEY, mode);
     this.setState({ mode });
+  }
+
+  setGrouping(grouping: FileGrouping): void {
+    this.storage.write(GROUPING_KEY, grouping);
+    this.setState({ grouping });
   }
 
   toggleTree(): void {
@@ -55,6 +62,14 @@ export class DiffViewController extends Store<DiffViewState> {
 
   toggleCollapsed(path: string): void {
     this.setState({ collapsed: this.toggled(this.state.collapsed, path) });
+  }
+
+  /** Expands a file and renders it even if large, so a code reference can point inside it. */
+  show(path: string): void {
+    if (!this.state.collapsed.has(path) && this.state.revealed.has(path)) return;
+    const collapsed = new Set(this.state.collapsed);
+    collapsed.delete(path);
+    this.setState({ collapsed, revealed: new Set(this.state.revealed).add(path) });
   }
 
   reveal(path: string): void {

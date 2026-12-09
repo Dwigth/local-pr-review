@@ -1,0 +1,412 @@
+/* Review contexts: side panel, grouped sections, code references, editor dialogs and leader lines. */
+:root {
+  --reference-highlight: #fff8c5;
+  --reference-highlight-edge: #d4a72c;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --reference-highlight: #bb800926;
+    --reference-highlight-edge: #bb8009;
+  }
+}
+
+.files-layout.has-context-pane {
+  grid-template-columns: 360px minmax(0, 1fr);
+}
+
+/* Side panel */
+.context-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding-right: 4px;
+}
+
+.context-panel-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.context-panel-title {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.context-panel-actions {
+  display: flex;
+  gap: 4px;
+}
+
+.context-panel-empty {
+  padding: 12px;
+  font-size: 13px;
+  background: var(--bg-subtle);
+  border: 1px dashed var(--border-default);
+  border-radius: 6px;
+}
+
+.context-panel-empty p {
+  margin: 0 0 8px;
+}
+
+.context-panel-empty p:last-child {
+  margin-bottom: 0;
+}
+
+.context-card {
+  background: var(--bg-default);
+  border: 1px solid var(--border-default);
+  border-radius: 6px;
+}
+
+.context-card.is-ungrouped {
+  border-style: dashed;
+}
+
+.context-card-header {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 4px 4px 2px;
+  background: var(--bg-subtle);
+  border-radius: 6px 6px 0 0;
+}
+
+.context-card-title {
+  flex: 1;
+  min-width: 0;
+  padding: 2px 0;
+  overflow: hidden;
+  font-size: 13px;
+  font-weight: 600;
+  text-align: left;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  background: none;
+  border: 0;
+}
+
+.context-card-title:hover {
+  color: var(--accent-fg);
+  text-decoration: underline;
+}
+
+.btn-octicon-danger:hover {
+  color: var(--danger-fg);
+  background: var(--danger-subtle);
+}
+
+.context-card-body {
+  padding: 8px 8px 4px;
+  border-top: 1px solid var(--border-muted);
+}
+
+.context-description {
+  font-size: 13px;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+
+.context-description p,
+.context-description ul {
+  margin: 0 0 8px;
+}
+
+.context-description ul {
+  padding-left: 18px;
+}
+
+.context-description code,
+.context-panel-empty code,
+.form-hint code {
+  padding: 0.1em 0.3em;
+  font-size: 85%;
+  background: var(--neutral-muted);
+  border-radius: 4px;
+}
+
+.context-description-empty {
+  margin: 0 0 8px;
+  font-size: 13px;
+  font-style: italic;
+  color: var(--fg-muted);
+}
+
+.code-reference {
+  color: var(--accent-fg);
+  text-decoration: underline dotted;
+  text-underline-offset: 3px;
+  cursor: pointer;
+  border-radius: 3px;
+  box-decoration-break: clone;
+}
+
+.code-reference:hover,
+.code-reference.is-connected {
+  text-decoration-style: solid;
+  background: var(--accent-subtle);
+}
+
+.code-reference.is-pinned {
+  background: var(--accent-subtle);
+  box-shadow: inset 0 -2px 0 var(--accent-fg);
+  text-decoration: none;
+}
+
+.code-reference.is-unavailable {
+  color: inherit;
+  text-decoration: underline dotted var(--fg-muted);
+  cursor: help;
+}
+
+.context-card-files {
+  margin: 0 -4px;
+  padding: 0;
+  list-style: none;
+}
+
+.context-file-path {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  text-align: left;
+}
+
+.context-file-missing {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 8px;
+  color: var(--fg-muted);
+  text-decoration: line-through;
+}
+
+/* Grouped file list */
+.context-section {
+  scroll-margin-top: 56px;
+}
+
+.context-section + .context-section {
+  margin-top: 24px;
+}
+
+.context-section-header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 8px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--border-default);
+}
+
+.context-section-header h2 {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.context-section-header span {
+  font-size: 12px;
+}
+
+.context-section-note {
+  margin: 0 0 8px;
+  font-size: 12px;
+  color: var(--fg-muted);
+}
+
+.context-section-empty {
+  margin-bottom: 16px;
+  padding: 16px;
+  text-align: center;
+  color: var(--fg-muted);
+  border: 1px dashed var(--border-default);
+  border-radius: 6px;
+}
+
+/* Lines a reference points at (rows in unified view, code cells in split view). */
+.diff-line.is-referenced > td,
+td.is-referenced {
+  background-image: linear-gradient(var(--reference-highlight), var(--reference-highlight));
+}
+
+.diff-line.is-referenced > td:first-child,
+td.is-referenced {
+  box-shadow: inset 3px 0 0 var(--reference-highlight-edge);
+}
+
+/* LeaderLine appends its SVG to <body>; keep it above sticky headers but out of the pointer's way. */
+.leader-line {
+  z-index: 5;
+  pointer-events: none;
+}
+
+/* Dialogs */
+.btn-primary {
+  color: #ffffff;
+  background: var(--success-emphasis);
+  border-color: transparent;
+}
+
+.btn-primary:hover {
+  background: var(--success-fg);
+}
+
+.btn:disabled {
+  cursor: not-allowed;
+  opacity: 0.6;
+}
+
+.modal-dialog {
+  width: min(720px, calc(100vw - 32px));
+  max-height: calc(100vh - 64px);
+  padding: 0;
+  color: var(--fg-default);
+  background: var(--bg-default);
+  border: 1px solid var(--border-default);
+  border-radius: 12px;
+  box-shadow: 0 8px 24px #1f232833;
+}
+
+.modal-dialog::backdrop {
+  background: #1f232866;
+}
+
+.modal-dialog-form {
+  display: flex;
+  flex-direction: column;
+  max-height: calc(100vh - 66px);
+}
+
+.modal-dialog-header,
+.modal-dialog-footer {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 16px;
+}
+
+.modal-dialog-header {
+  justify-content: space-between;
+  border-bottom: 1px solid var(--border-default);
+}
+
+.modal-dialog-header h2 {
+  margin: 0;
+  font-size: 16px;
+}
+
+.modal-dialog-footer {
+  justify-content: flex-end;
+  border-top: 1px solid var(--border-default);
+}
+
+.modal-dialog-body {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 16px;
+  overflow: auto;
+}
+
+.form-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.form-label {
+  padding: 0;
+  font-weight: 600;
+}
+
+.form-hint {
+  margin: 0;
+  font-size: 12px;
+  color: var(--fg-muted);
+}
+
+textarea.form-control {
+  height: auto;
+  padding: 8px 12px;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  line-height: 1.5;
+  resize: vertical;
+}
+
+.context-file-picker-tools {
+  display: flex;
+  gap: 8px;
+}
+
+.context-file-picker-tools .form-control {
+  flex: 1;
+}
+
+.context-file-options {
+  max-height: 260px;
+  margin: 0;
+  padding: 4px;
+  overflow: auto;
+  list-style: none;
+  border: 1px solid var(--border-default);
+  border-radius: 6px;
+}
+
+.context-file-options label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 6px;
+  border-radius: 4px;
+  cursor: pointer;
+}
+
+.context-file-options label:hover {
+  background: var(--neutral-muted);
+}
+
+.context-file-options .context-file-path {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.context-file-options .context-file-missing {
+  padding: 0;
+  text-decoration: none;
+}
+
+.context-json-editor {
+  position: relative;
+}
+
+.context-json-editor textarea {
+  width: 100%;
+}
+
+.context-json-copy {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  background: var(--bg-default);
+}
+
+@media (max-width: 900px) {
+  .files-layout.has-context-pane {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

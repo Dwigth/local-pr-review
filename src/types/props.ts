@@ -1,3 +1,4 @@
+import type { ContextController } from '../client/controllers/ContextController';
 import type { DiffViewController } from '../client/controllers/DiffViewController';
 import type { PullRequestController } from '../client/controllers/PullRequestController';
 import type { FileDiff } from './diff';
@@ -11,6 +12,7 @@ export interface PullRequestViewProps {
 
 export interface FilesViewProps extends PullRequestViewProps {
   diffView: DiffViewController;
+  contexts: ContextController;
 }
 
 export interface DiffTableProps {

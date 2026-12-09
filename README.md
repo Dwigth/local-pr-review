@@ -63,11 +63,38 @@ curl -X PUT -H 'Content-Type: application/json' \
 
 `id` es opcional (se genera a partir del título). PUT reemplaza todos los contextos de la rama.
 
+## Contextos desde Claude (MCP, skill y agente)
+
+Quien implementó el ticket, persona o IA, ya conoce los criterios de aceptación y el código. Un servidor MCP
+permite que Claude (u otro cliente MCP) lea el PR y guarde los contextos directamente, sin que la app esté
+abierta; la app los muestra en cuanto se abre.
+
+```bash
+npm install
+./scripts/install-claude.sh        # MCP local-pr-review + skill review-contexts + agente review-context-writer
+```
+
+El script registra el servidor para todos tus proyectos (`claude mcp add --scope user`) y enlaza la skill y
+el agente en `~/.claude`. Reinicia Claude Code y, en el repo de la rama a revisar, pide por ejemplo
+*"crea los contextos de revisión de esta rama a partir de SHORT-17.md"*, o usa el comando
+`/mcp__local-pr-review__create_review_contexts`. `./scripts/install-claude.sh --uninstall` lo deshace.
+
+| Tool | Qué hace |
+|---|---|
+| `get_pull_request` | Commits, archivos cambiados y los rangos de líneas visibles en el diff, y contextos existentes |
+| `get_file_diffs` | Diff de varios archivos con números de línea antiguos y nuevos, para citar `#L…` y `#old-L…` |
+| `get_contexts` | Contextos guardados de la rama (JSON) |
+| `save_contexts` | Valida contra el diff (archivos y líneas fuera del diff, archivos sin contexto) y guarda; `dry_run` solo valida, `mode: "upsert"` conserva los demás contextos |
+
+`repo` es opcional (por defecto, el directorio donde corre el servidor), igual que `head` (la rama actual) y
+`base` (main/master/develop). Para otro cliente MCP: `npx tsx src/mcp/main.ts --repo /ruta/al/repo`.
+
 ## Arquitectura (MVC)
 
 ```
 src/
   types/                 Tipos e interfaces compartidos (servidor y cliente)
+  mcp/                   Servidor MCP (stdio) y ReviewContextService: leer el PR y validar/guardar contextos
   server/
     models/              GitRepository, PullRequest, DiffParser, CommitLogParser, GitCommandRunner, ContextStore
     controllers/         PullRequestController y ContextController (validan entrada, delegan, responden JSON)

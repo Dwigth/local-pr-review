@@ -1,6 +1,6 @@
 # Local PR Review
 
-![Local PR Review: Files changed tab](docs/screenshot.png)
+![Local PR Review: Files changed tab grouped by acceptance-criteria contexts, with a sentence pointing at its code](docs/screenshot.png)
 
 Review a local branch as if it were a GitHub Pull Request: **Commits** and **Files changed** tabs,
 unified/split view, file tree, per-file "Viewed" and a commit filter. Everything runs on your machine.

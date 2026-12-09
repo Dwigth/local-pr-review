@@ -38,7 +38,7 @@ export function ReferenceLink({ inline, contexts, diffView, diffPaths, pinnedRef
     contexts.togglePin(key);
     if (pinned) return;
     diffView.show(target.path);
-    diffView.setActive(target.path);
+    diffView.setActive(target.path, sectionId);
     // Wait for the expanded file to render before scrolling to the referenced lines.
     requestAnimationFrame(() => {
       CodeReferenceLocator.locate(target, sectionId)?.anchor.scrollIntoView({ block: 'center', behavior: 'smooth' });

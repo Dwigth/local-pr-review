@@ -39,7 +39,8 @@ Los archivos que ningún contexto menciona aparecen al final en *Files without c
 La descripción admite párrafos, listas `- `, `**negrita**`, `` `código` `` y referencias al código. Una oración
 escrita como enlace apunta a las líneas del diff con una flecha ([LeaderLine](https://anseki.github.io/leader-line/)):
 al pasar el cursor se previsualiza y al hacer clic queda fijada (se expande el archivo y se desplaza hasta
-el código; `Esc` la quita).
+el código; `Esc` la quita). Si el código está fuera de pantalla, la oración
+muestra `↓ code` o `↑ code` para indicar hacia dónde está.
 
 ```markdown
 [add() ahora lanza TypeError si un argumento no es número](src/math.js#L2-L4).

@@ -30,4 +30,12 @@ describe('DiffViewController context support', () => {
     expect(controller.state.revealed.has('a.ts')).toBe(true);
     expect(controller.state.viewed.has('a.ts')).toBe(true);
   });
+
+  it('remembers which context section the active file belongs to', () => {
+    const controller = new DiffViewController(memoryStorage() as unknown as BrowserStorage);
+    controller.setActive('a.ts', 'context-ac-2');
+    expect(controller.state).toMatchObject({ activePath: 'a.ts', activeSection: 'context-ac-2' });
+    controller.setActive('b.ts');
+    expect(controller.state).toMatchObject({ activePath: 'b.ts', activeSection: null });
+  });
 });

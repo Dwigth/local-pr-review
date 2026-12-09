@@ -74,6 +74,8 @@ export interface DiffViewState {
   grouping: FileGrouping;
   treeVisible: boolean;
   activePath: string | null;
+  /** Context section of the active file: the same file can be listed in several contexts. */
+  activeSection: string | null;
   viewed: ReadonlySet<string>;
   collapsed: ReadonlySet<string>;
   revealed: ReadonlySet<string>;

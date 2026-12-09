@@ -40,6 +40,24 @@ export class CodeReferenceLocator {
     return first ? { anchor: first, lines, exact: true } : { anchor: header, lines: [], exact: false };
   }
 
+  /**
+   * Point where an inline element's text ends, relative to its bounding box. A sentence that wraps
+   * spans the full width of its box, so the box's right edge is not where the text ends.
+   */
+  static textEnd(element: HTMLElement): { x: number; y: number } {
+    const box = element.getBoundingClientRect();
+    const rects = element.getClientRects();
+    const last = rects[rects.length - 1];
+    if (!last) return { x: box.width, y: box.height / 2 };
+    return { x: last.right - box.left, y: last.top + last.height / 2 - box.top };
+  }
+
+  /** Where an off-screen element lies relative to the viewport, or null when it is on screen. */
+  static direction(element: HTMLElement): 'above' | 'below' | null {
+    if (CodeReferenceLocator.isVisible(element)) return null;
+    return element.getBoundingClientRect().bottom <= 0 ? 'above' : 'below';
+  }
+
   /** True when the element is on screen and not scrolled out of any scrollable ancestor. */
   static isVisible(element: HTMLElement): boolean {
     const rect = element.getBoundingClientRect();

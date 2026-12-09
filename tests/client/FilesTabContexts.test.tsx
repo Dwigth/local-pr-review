@@ -12,15 +12,35 @@ import { FilesTab } from '../../src/client/views/files/FilesTab';
 import type { ContextsResponse, PullRequestState, ReviewContext } from '../../src/types';
 import { fileDiff } from '../helpers/diffFactory';
 
-const leaderLines = vi.hoisted(() => [] as Array<{ start: Element; end: Element; options: Record<string, unknown>; remove: ReturnType<typeof vi.fn> }>);
+type FakeLine = {
+  start: unknown;
+  end: Element;
+  options: Record<string, unknown>;
+  remove: ReturnType<typeof vi.fn>;
+  show: ReturnType<typeof vi.fn>;
+  hide: ReturnType<typeof vi.fn>;
+  setOptions: ReturnType<typeof vi.fn>;
+};
+const leaderLines = vi.hoisted(() => [] as FakeLine[]);
 
-vi.mock('leader-line-new', () => ({
-  default: vi.fn(function (this: Record<string, unknown>, start: Element, end: Element, options: Record<string, unknown>) {
-    const line = { start, end, options, remove: vi.fn(), position: vi.fn(), show: vi.fn(), hide: vi.fn() };
+vi.mock('leader-line-new', () => {
+  const LeaderLine = vi.fn(function (start: unknown, end: Element, options: Record<string, unknown>) {
+    const line = { start, end, options, remove: vi.fn(), position: vi.fn(), show: vi.fn(), hide: vi.fn(), setOptions: vi.fn() };
     leaderLines.push(line);
     return line;
-  }),
-}));
+  });
+  return { default: Object.assign(LeaderLine, { pointAnchor: (element: Element, point: object) => ({ element, ...point }) }) };
+});
+
+/** Lays out elements for happy-dom (which has no layout): each matched element gets the given box. */
+function layout(boxes: Array<[match: (element: Element) => boolean, box: { top: number; left: number; width: number; height: number }]>) {
+  const rect = (box: { top: number; left: number; width: number; height: number }) =>
+    ({ ...box, x: box.left, y: box.top, right: box.left + box.width, bottom: box.top + box.height, toJSON: () => box }) as DOMRect;
+  vi.spyOn(Element.prototype, 'getBoundingClientRect').mockImplementation(function (this: Element) {
+    const box = boxes.find(([match]) => match(this))?.[1];
+    return rect(box ?? { top: 0, left: 0, width: 0, height: 0 });
+  });
+}
 
 const FILES = [
   fileDiff('src/math.js', [' export function add(a, b) {', '+  if (typeof a !== "number") throw new TypeError();', '   return a + b;']),
@@ -92,7 +112,7 @@ describe('Files changed grouped by context', () => {
 
     expect(leaderLines).toHaveLength(1);
     const [line] = leaderLines;
-    expect(line!.start).toBe(sentence);
+    expect((line!.start as { element: Element }).element).toBe(sentence);
     expect(line!.end.getAttribute('data-new-line')).toBe('2');
     expect(line!.end.closest('#context-ac-1')).not.toBeNull();
     expect(line!.options).toMatchObject({ endPlug: 'arrow3', path: 'fluid', dash: false });
@@ -142,5 +162,70 @@ describe('Files changed grouped by context', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Files' }));
     expect(document.querySelectorAll('.context-section')).toHaveLength(0);
     expect(screen.getByRole('tree', { name: 'Changed files' })).toBeTruthy();
+  });
+
+  it('starts the line where the sentence text ends, not at the edge of its wrapped box', async () => {
+    setup();
+    const sentence = await screen.findByText('add() validates its arguments');
+    // Two wrapped lines: the box is 300px wide, but the second line ends 120px in.
+    vi.spyOn(sentence, 'getBoundingClientRect').mockReturnValue({ top: 100, left: 20, width: 300, height: 40, right: 320, bottom: 140 } as DOMRect);
+    vi.spyOn(sentence, 'getClientRects').mockReturnValue([
+      { top: 100, left: 40, right: 320, bottom: 120, height: 20 },
+      { top: 120, left: 20, right: 140, bottom: 140, height: 20 },
+    ] as unknown as DOMRectList);
+    act(() => void fireEvent.mouseEnter(sentence));
+    const { element, ...point } = leaderLines.at(-1)!.start as { element: Element; x: number; y: number };
+    expect(element).toBe(sentence);
+    expect(point).toEqual({ x: 120, y: 30 });
+  });
+
+  it('shows which way the code is when it is off screen, and the line once both ends are visible', async () => {
+    setup();
+    const sentence = await screen.findByText('add() validates its arguments');
+    const target = () => document.querySelector('#context-ac-1 [data-new-line="2"]');
+    let codeTop = 5000;
+    layout([
+      [(element) => element === sentence, { top: 100, left: 20, width: 200, height: 20 }],
+      [(element) => element === target(), { top: codeTop, left: 400, width: 800, height: 20 }],
+    ]);
+    act(() => void fireEvent.mouseEnter(sentence));
+    const line = leaderLines.at(-1)!;
+    expect(sentence.dataset.targetDirection).toBe('below');
+    expect(line.hide).toHaveBeenCalled();
+    expect(line.show).not.toHaveBeenCalled();
+
+    codeTop = 300;
+    layout([
+      [(element) => element === sentence, { top: 100, left: 20, width: 200, height: 20 }],
+      [(element) => element === target(), { top: codeTop, left: 400, width: 800, height: 20 }],
+    ]);
+    await act(async () => {
+      window.dispatchEvent(new Event('scroll'));
+      await new Promise((resolve) => requestAnimationFrame(resolve));
+    });
+    expect(sentence.dataset.targetDirection).toBeUndefined();
+    expect(line.show).toHaveBeenCalled();
+
+    act(() => void fireEvent.mouseLeave(sentence));
+    expect(sentence.dataset.targetDirection).toBeUndefined();
+  });
+
+  it('highlights a file shared by several contexts only in the card that was used', async () => {
+    const { contexts, diffView } = setup();
+    await screen.findAllByText('AC-2: Multiplication');
+    act(() => {
+      (contexts as unknown as { setState: (patch: object) => void }).setState({
+        contexts: [CONTEXTS[0]!, { ...CONTEXTS[1]!, files: ['src/main.js', 'src/math.js'] }],
+      });
+    });
+    const cards = [...document.querySelectorAll<HTMLElement>('.context-card')];
+    const active = () => cards.map((card) => card.querySelectorAll('.tree-row.is-active').length);
+
+    fireEvent.click(within(cards[1]!).getByTitle('src/math.js'));
+    expect(active()).toEqual([0, 1, 0]);
+    expect(diffView.state).toMatchObject({ activePath: 'src/math.js', activeSection: 'context-ac-2' });
+
+    fireEvent.click(within(cards[0]!).getByTitle('src/math.js'));
+    expect(active()).toEqual([1, 0, 0]);
   });
 });

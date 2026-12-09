@@ -15,8 +15,9 @@ const HIGHLIGHT_CLASS = 'is-referenced';
 const CONNECTED_CLASS = 'is-connected';
 
 /**
- * Draws a LeaderLine from the hovered (or pinned) description sentence to the code it references,
+ * Draws a LeaderLine from the end of the hovered (or pinned) description sentence to the code it references,
  * highlights the referenced lines, and keeps the line in place while panes scroll or diffs expand.
+ * When the code is off screen, the sentence shows which way it is (data-target-direction) instead of a line.
  * Renders nothing itself: LeaderLine appends its SVG to the document body.
  */
 export function ReferenceConnector({ contexts, state, view, references }: ReferenceConnectorProps) {
@@ -32,9 +33,10 @@ export function ReferenceConnector({ contexts, state, view, references }: Refere
     source.classList.add(CONNECTED_CLASS);
     located.lines.forEach((element) => element.classList.add(HIGHLIGHT_CLASS));
     const color = getComputedStyle(document.documentElement).getPropertyValue('--accent-fg').trim() || '#0969da';
+    let textEnd = CodeReferenceLocator.textEnd(source);
     let line: LeaderLine | null = null;
     try {
-      line = new LeaderLine(source, located.anchor, {
+      line = new LeaderLine(LeaderLine.pointAnchor(source, textEnd), located.anchor, {
         color,
         size: 2,
         path: 'fluid',
@@ -54,12 +56,25 @@ export function ReferenceConnector({ contexts, state, view, references }: Refere
     const update = (): void => {
       frame = 0;
       if (!line) return;
-      if (CodeReferenceLocator.isVisible(source) && CodeReferenceLocator.isVisible(located.anchor)) {
-        line.position();
-        line.show('none');
-      } else {
-        line.hide('none');
+      const sourceVisible = CodeReferenceLocator.isVisible(source);
+      const direction = CodeReferenceLocator.direction(located.anchor);
+      const hint = sourceVisible && direction ? direction : undefined;
+      if (source.dataset.targetDirection !== hint) {
+        if (hint) source.dataset.targetDirection = hint;
+        else delete source.dataset.targetDirection;
       }
+      if (!sourceVisible || direction) {
+        line.hide('none');
+        return;
+      }
+      // The panel can be resized or reflowed, which moves where the sentence's text ends.
+      const end = CodeReferenceLocator.textEnd(source);
+      if (end.x !== textEnd.x || end.y !== textEnd.y) {
+        textEnd = end;
+        line.setOptions({ start: LeaderLine.pointAnchor(source, end) });
+      }
+      line.position();
+      line.show('none');
     };
     const schedule = (): void => {
       if (!frame) frame = requestAnimationFrame(update);
@@ -77,6 +92,7 @@ export function ReferenceConnector({ contexts, state, view, references }: Refere
       resizes.disconnect();
       line?.remove();
       source.classList.remove(CONNECTED_CLASS);
+      delete source.dataset.targetDirection;
       located.lines.forEach((element) => element.classList.remove(HIGHLIGHT_CLASS));
     };
   }, [key, references, view.mode, view.collapsed, view.revealed, view.treeVisible]);

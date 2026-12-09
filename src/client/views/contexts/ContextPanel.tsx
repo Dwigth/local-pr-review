@@ -83,7 +83,7 @@ function ContextCard({ section, state, view, contexts, diffView, diffPaths }: Co
     document.getElementById(sectionId)?.scrollIntoView({ block: 'start' });
   };
   const jumpToFile = (path: string): void => {
-    diffView.setActive(path);
+    diffView.setActive(path, sectionId);
     CodeReferenceLocator.file(path, sectionId)?.scrollIntoView({ block: 'start' });
   };
   const confirmRemove = (): void => {
@@ -132,7 +132,7 @@ function ContextCard({ section, state, view, contexts, diffView, diffPaths }: Co
           <ul className="context-card-files" aria-label={`Files of ${title}`}>
             {files.map((file) => {
               const appearance = FilePresenter.appearance(file.status);
-              const isActive = view.activePath === file.path;
+              const isActive = view.activePath === file.path && view.activeSection === sectionId;
               return (
                 <li key={file.path}>
                   <button type="button" className={`tree-row ${isActive ? 'is-active' : ''}`} onClick={() => jumpToFile(file.path)} title={file.path}>

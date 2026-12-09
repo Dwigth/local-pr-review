@@ -16,6 +16,7 @@ export class DiffViewController extends Store<DiffViewState> {
       grouping: storage.read<FileGrouping>(GROUPING_KEY, 'tree'),
       treeVisible: storage.read(TREE_KEY, true),
       activePath: null,
+      activeSection: null,
       viewed: new Set(),
       collapsed: new Set(),
       revealed: new Set(),
@@ -27,7 +28,7 @@ export class DiffViewController extends Store<DiffViewState> {
     if (scope === this.scope) return;
     this.scope = scope;
     const viewed = new Set(this.storage.read<string[]>(this.viewedKey(), []));
-    this.setState({ viewed, collapsed: new Set(viewed), revealed: new Set(), activePath: null });
+    this.setState({ viewed, collapsed: new Set(viewed), revealed: new Set(), activePath: null, activeSection: null });
   }
 
   setMode(mode: DiffViewMode): void {
@@ -46,8 +47,9 @@ export class DiffViewController extends Store<DiffViewState> {
     this.setState({ treeVisible });
   }
 
-  setActive(path: string): void {
-    this.setState({ activePath: path });
+  /** Marks a file as active; in the context grouping, also which context's copy of it. */
+  setActive(path: string, section: string | null = null): void {
+    this.setState({ activePath: path, activeSection: section });
   }
 
   /** Marking a file as viewed also collapses it, like GitHub. */

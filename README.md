@@ -1,110 +1,109 @@
 # Local PR Review
 
-![Local PR Review: pestaña Files changed](docs/screenshot.png)
+![Local PR Review: Files changed tab](docs/screenshot.png)
 
-Revisa una rama local como si fuera un Pull Request de GitHub: pestañas **Commits** y **Files changed**,
-vista unificada/dividida, árbol de archivos, "Viewed" por archivo y filtro por commit. Todo corre en tu máquina.
+Review a local branch as if it were a GitHub Pull Request: **Commits** and **Files changed** tabs,
+unified/split view, file tree, per-file "Viewed" and a commit filter. Everything runs on your machine.
 
-## Uso
+## Usage
 
 ```bash
 npm install
 
-# Desarrollo (API en :4317 + Vite en :5173)
-REPO_PATH=/ruta/al/repo npm run dev        # abre http://127.0.0.1:5173
+# Development (API on :4317 + Vite on :5173)
+REPO_PATH=/path/to/repo npm run dev        # open http://127.0.0.1:5173
 
-# Producción local (un solo servidor en :4317)
+# Local production (a single server on :4317)
 npm run build
-npm start -- --repo /ruta/al/repo --port 4317
+npm start -- --repo /path/to/repo --port 4317
 ```
 
-La ruta del repo también se puede cambiar desde el campo de la cabecera. Base y rama a comparar se eligen
-en los selectores; el estado queda en la URL (`?repo=&base=&head=&tab=&commit=`).
-Como en GitHub, el diff se calcula desde el merge-base de `base` y `head`.
+The repo path can also be changed from the field in the header. Pick the base and the branch to compare
+in the selectors; the state lives in the URL (`?repo=&base=&head=&tab=&commit=`).
+As on GitHub, the diff is computed from the merge-base of `base` and `head`.
 
 ## Tests
 
 ```bash
-npm test            # Vitest: modelos, API con un repo git temporal y vistas (happy-dom)
+npm test            # Vitest: models, API against a temporary git repo, and views (happy-dom)
 npm run test:watch
 ```
 
-## Agrupar por contexto
+## Group by context
 
-En **Files changed**, el selector **Files / Contexts** agrupa el diff por *contextos*. Un contexto tiene un
-**título**, una **descripción** y una **lista de archivos**; está pensado para que cada criterio de evaluación
-(o de aceptación) de un ticket agrupe los archivos que lo implementan y explique el trabajo hecho en ellos.
-Los archivos que ningún contexto menciona aparecen al final en *Files without context*.
+In **Files changed**, the **Files / Contexts** switch groups the diff by *contexts*. A context has a
+**title**, a **description** and a **list of files**; it is meant to let each evaluation (or acceptance)
+criterion of a ticket group the files that implement it and explain the work done in them.
+Files that no context mentions are listed at the end under *Files without context*.
 
-La descripción admite párrafos, listas `- `, `**negrita**`, `` `código` `` y referencias al código. Una oración
-escrita como enlace apunta a las líneas del diff con una flecha ([LeaderLine](https://anseki.github.io/leader-line/)):
-al pasar el cursor se previsualiza y al hacer clic queda fijada (se expande el archivo y se desplaza hasta
-el código; `Esc` la quita). Si el código está fuera de pantalla, la oración
-muestra `↓ code` o `↑ code` para indicar hacia dónde está.
+The description supports paragraphs, `- ` lists, `**bold**`, `` `code` `` and code references. A sentence
+written as a link points at the diff lines with an arrow ([LeaderLine](https://anseki.github.io/leader-line/)):
+hovering previews it and clicking pins it (the file is expanded and scrolled into view; `Esc` unpins).
+If the code is off screen, the sentence shows `↓ code` or `↑ code` to tell which way it is.
 
 ```markdown
-[add() ahora lanza TypeError si un argumento no es número](src/math.js#L2-L4).
-[Se eliminó sub()](src/math.js#old-L5-L7) y [main usa mul()](src/main.js#L3).
-- Cubierto por `src/math.test.js`
+[add() now throws TypeError if an argument is not a number](src/math.js#L2-L4).
+[sub() was removed](src/math.js#old-L5-L7) and [main uses mul()](src/main.js#L3).
+- Covered by `src/math.test.js`
 ```
 
-`#L10` / `#L10-L20` son líneas de la versión nueva; `#old-L5` de la anterior (líneas eliminadas); sin
-ancla apunta al archivo. Un `` `ruta` `` en código que coincide con un archivo del diff también es referencia.
+`#L10` / `#L10-L20` are lines of the new version; `#old-L5` of the old one (deleted lines); no anchor
+points at the whole file. A `` `path` `` in code that matches a file in the diff is also a reference.
 
-Los contextos se guardan por rama a comparar en `.git/local-pr-review/contexts/<rama>.json` (fuera del
-working tree). Se editan desde la interfaz (**New**, lápiz, papelera) o como JSON (**JSON**), y una
-herramienta externa puede generarlos a partir del ticket:
+Contexts are stored per compared branch in `.git/local-pr-review/contexts/<branch>.json` (outside the
+working tree). Edit them in the UI (**New**, pencil, trash) or as JSON (**JSON**), and an external tool
+can generate them from the ticket:
 
 ```bash
 curl -X PUT -H 'Content-Type: application/json' \
-  'http://127.0.0.1:4317/api/pull/contexts?head=feature/ticket-42&repo=/ruta/al/repo' \
+  'http://127.0.0.1:4317/api/pull/contexts?head=feature/ticket-42&repo=/path/to/repo' \
   -d '{"contexts":[{"title":"AC-1: …","description":"…","files":["src/math.js"]}]}'
 ```
 
-`id` es opcional (se genera a partir del título). PUT reemplaza todos los contextos de la rama.
+`id` is optional (it is generated from the title). PUT replaces all the contexts of the branch.
 
-## Contextos desde Claude (MCP, skill y agente)
+## Contexts from Claude (MCP, skill and agent)
 
-Quien implementó el ticket, persona o IA, ya conoce los criterios de aceptación y el código. Un servidor MCP
-permite que Claude (u otro cliente MCP) lea el PR y guarde los contextos directamente, sin que la app esté
-abierta; la app los muestra en cuanto se abre.
+Whoever implemented the ticket, person or AI, already knows the acceptance criteria and the code. An MCP
+server lets Claude (or any other MCP client) read the PR and save the contexts directly, without the app
+running; the app shows them as soon as it is opened.
 
 ```bash
 npm install
-./scripts/install-claude.sh        # MCP local-pr-review + skill review-contexts + agente review-context-writer
+./scripts/install-claude.sh        # local-pr-review MCP + review-contexts skill + review-context-writer agent
 ```
 
-El script registra el servidor para todos tus proyectos (`claude mcp add --scope user`) y enlaza la skill y
-el agente en `~/.claude`. Reinicia Claude Code y, en el repo de la rama a revisar, pide por ejemplo
-*"crea los contextos de revisión de esta rama a partir de SHORT-17.md"*, o usa el comando
-`/mcp__local-pr-review__create_review_contexts`. `./scripts/install-claude.sh --uninstall` lo deshace.
+The script registers the server for all your projects (`claude mcp add --scope user`) and links the skill
+and the agent into `~/.claude`. Restart Claude Code and, in the repo of the branch to review, ask for example
+*"create the review contexts for this branch from SHORT-17.md"*, or use the
+`/mcp__local-pr-review__create_review_contexts` command. `./scripts/install-claude.sh --uninstall` undoes it.
 
-| Tool | Qué hace |
+| Tool | What it does |
 |---|---|
-| `get_pull_request` | Commits, archivos cambiados y los rangos de líneas visibles en el diff, y contextos existentes |
-| `get_file_diffs` | Diff de varios archivos con números de línea antiguos y nuevos, para citar `#L…` y `#old-L…` |
-| `get_contexts` | Contextos guardados de la rama (JSON) |
-| `save_contexts` | Valida contra el diff (archivos y líneas fuera del diff, archivos sin contexto) y guarda; `dry_run` solo valida, `mode: "upsert"` conserva los demás contextos |
+| `get_pull_request` | Commits, changed files with the line ranges visible in the diff, and existing contexts |
+| `get_file_diffs` | Diff of several files with old and new line numbers, to cite `#L…` and `#old-L…` |
+| `get_contexts` | Saved contexts of the branch (JSON) |
+| `save_contexts` | Checks against the diff (files and lines outside the diff, files without a context) and saves; `dry_run` only checks, `mode: "upsert"` keeps the other contexts |
 
-`repo` es opcional (por defecto, el directorio donde corre el servidor), igual que `head` (la rama actual) y
-`base` (main/master/develop). Para otro cliente MCP: `npx tsx src/mcp/main.ts --repo /ruta/al/repo`.
+`repo` is optional (defaults to the directory the server runs in), as are `head` (the current branch) and
+`base` (main/master/develop). For another MCP client: `npx tsx src/mcp/main.ts --repo /path/to/repo`.
 
-## Arquitectura (MVC)
+## Architecture (MVC)
 
 ```
 src/
-  types/                 Tipos e interfaces compartidos (servidor y cliente)
-  mcp/                   Servidor MCP (stdio) y ReviewContextService: leer el PR y validar/guardar contextos
+  types/                 Shared types and interfaces (server and client)
+  mcp/                   MCP server (stdio) and ReviewContextService: read the PR and check/save contexts
   server/
     models/              GitRepository, PullRequest, DiffParser, CommitLogParser, GitCommandRunner, ContextStore
-    controllers/         PullRequestController y ContextController (validan entrada, delegan, responden JSON)
-    routes/              ApiRouter (endpoints -> acciones del controlador)
+    controllers/         PullRequestController and ContextController (validate input, delegate, reply JSON)
+    routes/              ApiRouter (endpoints -> controller actions)
   client/
-    models/              Lógica pura: API, árbol de archivos, split diff, resaltado, fechas
-    controllers/         Store observable + PullRequestController y DiffViewController
-    views/               Componentes React (solo presentación)
-    styles/              Estilos tipo Primer (claro/oscuro según el sistema)
+    models/              Pure logic: API, file tree, split diff, highlighting, dates
+    controllers/         Observable store + PullRequestController and DiffViewController
+    views/               React components (presentation only)
+    styles/              Primer-like styles (light/dark following the system)
 ```
 
-API: `GET /api/repository`, `/api/pull/summary`, `/api/pull/files` (`base`, `head`, `repo` opcional),
-`/api/commits/:sha` y `GET`/`PUT /api/pull/contexts` (`head`, `repo` opcional). El servidor escucha solo en `127.0.0.1` y ejecuta git sin shell.
+API: `GET /api/repository`, `/api/pull/summary`, `/api/pull/files` (`base`, `head`, optional `repo`),
+`/api/commits/:sha` and `GET`/`PUT /api/pull/contexts` (`head`, optional `repo`). The server listens only on `127.0.0.1` and runs git without a shell.

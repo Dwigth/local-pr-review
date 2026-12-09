@@ -143,6 +143,19 @@ describe('Files changed grouped by context', () => {
     expect(contexts.state.pinnedReference).toBeNull();
   });
 
+  it('renders code inside a reference sentence as code, not as backticks', async () => {
+    const { contexts } = setup();
+    await screen.findAllByText('AC-2: Multiplication');
+    act(() => {
+      (contexts as unknown as { setState: (patch: object) => void }).setState({
+        contexts: [{ ...CONTEXTS[0]!, description: '[`add()` validates](src/math.js#L2)' }],
+      });
+    });
+    const reference = document.querySelector('[data-reference-key]')!;
+    expect(reference.textContent).toBe('add() validates');
+    expect(reference.querySelector('code')?.textContent).toBe('add()');
+  });
+
   it('marks references to files outside the diff as unavailable', async () => {
     const { contexts } = setup();
     await screen.findAllByText('AC-2: Multiplication');

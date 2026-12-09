@@ -1,4 +1,4 @@
-import type { ContextInline } from '../../../types';
+import type { ContextInline, ReferencePart } from '../../../types';
 import type { ContextController } from '../../controllers/ContextController';
 import type { DiffViewController } from '../../controllers/DiffViewController';
 import { CodeReferenceLocator } from '../../models/CodeReferenceLocator';
@@ -21,7 +21,7 @@ interface ReferenceLinkProps extends ReferenceLinkContext {
 
 /** A sentence that points at code: hovering previews the leader line, clicking pins it and scrolls to the code. */
 export function ReferenceLink({ inline, contexts, diffView, diffPaths, pinnedReference, sectionId }: ReferenceLinkProps) {
-  const { key, target, text } = inline;
+  const { key, target, parts } = inline;
   const available = diffPaths.has(target.path);
   const pinned = pinnedReference === key;
   const description = ContextMarkup.describe(target);
@@ -29,7 +29,7 @@ export function ReferenceLink({ inline, contexts, diffView, diffPaths, pinnedRef
   if (!available) {
     return (
       <span className="code-reference is-unavailable" title={`${description} — not changed in this comparison`}>
-        {text}
+        <Parts parts={parts} />
       </span>
     );
   }
@@ -65,7 +65,15 @@ export function ReferenceLink({ inline, contexts, diffView, diffPaths, pinnedRef
       onFocus={() => contexts.hoverReference(key)}
       onBlur={() => contexts.hoverReference(null)}
     >
-      {text}
+      <Parts parts={parts} />
     </span>
   );
+}
+
+function Parts({ parts }: { parts: ReferencePart[] }) {
+  return parts.map((part, index) => {
+    if (part.kind === 'code') return <code key={index}>{part.text}</code>;
+    if (part.kind === 'strong') return <strong key={index}>{part.text}</strong>;
+    return part.text;
+  });
 }

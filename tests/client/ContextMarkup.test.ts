@@ -38,10 +38,40 @@ describe('ContextMarkup.parse', () => {
     expect(block).toEqual({
       kind: 'paragraph',
       inlines: [
-        { kind: 'reference', text: 'Validates input', key: 'ctx:0', target: { path: 'src/a.ts', side: 'new', startLine: 2, endLine: 4 } },
+        {
+          kind: 'reference',
+          text: 'Validates input',
+          parts: [{ kind: 'text', text: 'Validates input' }],
+          key: 'ctx:0',
+          target: { path: 'src/a.ts', side: 'new', startLine: 2, endLine: 4 },
+        },
         { kind: 'text', text: ' and ' },
-        { kind: 'reference', text: 'removes x', key: 'ctx:1', target: { path: 'src/b.ts', side: 'old', startLine: 1, endLine: 1 } },
+        {
+          kind: 'reference',
+          text: 'removes x',
+          parts: [{ kind: 'text', text: 'removes x' }],
+          key: 'ctx:1',
+          target: { path: 'src/b.ts', side: 'old', startLine: 1, endLine: 1 },
+        },
         { kind: 'text', text: '.' },
+      ],
+    });
+  });
+
+  it('keeps `code` and **bold** inside a reference sentence, with a plain-text version', () => {
+    const [block] = ContextMarkup.parse('[`store.stats` returns **all** fields](src/a.ts#L3)', KNOWN, 'k');
+    expect(block).toMatchObject({
+      inlines: [
+        {
+          kind: 'reference',
+          text: 'store.stats returns all fields',
+          parts: [
+            { kind: 'code', text: 'store.stats' },
+            { kind: 'text', text: ' returns ' },
+            { kind: 'strong', text: 'all' },
+            { kind: 'text', text: ' fields' },
+          ],
+        },
       ],
     });
   });

@@ -20,6 +20,11 @@ export class AppServer {
     this.app.use(this.handleError);
   }
 
+  /** The Express app, for mounting in tests without opening the configured port. */
+  get handler(): express.Express {
+    return this.app;
+  }
+
   start(): void {
     const { host, port, defaultRepoPath } = this.options;
     this.app.listen(port, host, () => {

@@ -22,6 +22,13 @@ La ruta del repo también se puede cambiar desde el campo de la cabecera. Base y
 en los selectores; el estado queda en la URL (`?repo=&base=&head=&tab=&commit=`).
 Como en GitHub, el diff se calcula desde el merge-base de `base` y `head`.
 
+## Tests
+
+```bash
+npm test            # Vitest: modelos, API con un repo git temporal y vistas (happy-dom)
+npm run test:watch
+```
+
 ## Agrupar por contexto
 
 En **Files changed**, el selector **Files / Contexts** agrupa el diff por *contextos*. Un contexto tiene un

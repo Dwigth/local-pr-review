@@ -1,6 +1,7 @@
-import type { CodeReference, ContextBlock, ContextInline } from '../../types';
+import type { CodeReference, ContextBlock, ContextInline, ReferencePart } from '../../types';
 
 const INLINE_PATTERN = /\[([^\]\n]+)\]\(([^)\s]+)\)|\*\*([^*\n]+)\*\*|`([^`\n]+)`/g;
+const FORMATTING_PATTERN = /\*\*([^*\n]+)\*\*|`([^`\n]+)`/g;
 const LIST_ITEM = /^\s*[-*]\s+(.*)$/;
 const TARGET_PATTERN = /^(.+?)(?:#(old-)?L(\d+)(?:-L?(\d+))?)?$/;
 const EXTERNAL_LINK = /^https?:\/\//i;
@@ -69,6 +70,24 @@ export class ContextMarkup {
     return `${reference.path}, ${lines}${side}`;
   }
 
+  /** Splits a sentence into plain, `code` and **bold** parts; AI-written sentences often name code this way. */
+  static parseFormatting(text: string): ReferencePart[] {
+    const parts: ReferencePart[] = [];
+    let cursor = 0;
+    for (const match of text.matchAll(FORMATTING_PATTERN)) {
+      const index = match.index ?? 0;
+      if (index > cursor) parts.push({ kind: 'text', text: text.slice(cursor, index) });
+      parts.push(match[1] !== undefined ? { kind: 'strong', text: match[1] } : { kind: 'code', text: match[2] ?? '' });
+      cursor = index + match[0].length;
+    }
+    if (cursor < text.length) parts.push({ kind: 'text', text: text.slice(cursor) });
+    return parts;
+  }
+
+  private static reference(parts: ReferencePart[], key: string, target: CodeReference): ContextInline {
+    return { kind: 'reference', text: parts.map((part) => part.text).join(''), parts, key, target };
+  }
+
   private static parseInlines(text: string, knownPaths: ReadonlySet<string>, nextKey: () => string): ContextInline[] {
     const result: ContextInline[] = [];
     let cursor = 0;
@@ -79,14 +98,14 @@ export class ContextMarkup {
       const [, linkText, href, strong, code] = match;
       if (linkText !== undefined && href !== undefined) {
         const target = EXTERNAL_LINK.test(href) ? null : ContextMarkup.parseTarget(href);
-        if (target) result.push({ kind: 'reference', text: linkText, key: nextKey(), target });
+        if (target) result.push(ContextMarkup.reference(ContextMarkup.parseFormatting(linkText), nextKey(), target));
         else if (EXTERNAL_LINK.test(href)) result.push({ kind: 'link', text: linkText, href });
         else result.push({ kind: 'text', text: match[0] });
       } else if (strong !== undefined) {
         result.push({ kind: 'strong', text: strong });
       } else if (code !== undefined) {
         const target = ContextMarkup.parseTarget(code);
-        if (target && knownPaths.has(target.path)) result.push({ kind: 'reference', text: code, key: nextKey(), target });
+        if (target && knownPaths.has(target.path)) result.push(ContextMarkup.reference([{ kind: 'code', text: code }], nextKey(), target));
         else result.push({ kind: 'code', text: code });
       }
     }

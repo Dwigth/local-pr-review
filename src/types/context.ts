@@ -36,6 +36,9 @@ export type ContextInline =
   | { kind: 'strong'; text: string }
   | { kind: 'code'; text: string }
   | { kind: 'link'; text: string; href: string }
-  | { kind: 'reference'; text: string; key: string; target: CodeReference };
+  | { kind: 'reference'; text: string; parts: ReferencePart[]; key: string; target: CodeReference };
+
+/** Formatting inside a reference's sentence: `code` and **bold** keep their look; text is the plain sentence. */
+export type ReferencePart = { kind: 'text' | 'code' | 'strong'; text: string };
 
 export type ContextBlock = { kind: 'paragraph'; inlines: ContextInline[] } | { kind: 'list'; items: ContextInline[][] };
